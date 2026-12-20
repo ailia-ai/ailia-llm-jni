@@ -507,6 +507,17 @@ class AiliaLLM : Closeable {
             return modelName[0] ?: throw RuntimeException("QNN model name is null")
         }
 
+        /** Gets the NPU model identifier, such as "sm8475" or "mt6991", without opening a model. */
+        @JvmStatic
+        fun getModelName(): String {
+            val modelName = arrayOfNulls<String>(1)
+            val status = ailiaLLMGetModelName(modelName)
+            if (status != AILIA_LLM_STATUS_SUCCESS) {
+                throw RuntimeException("Failed to get model name. Status: $status")
+            }
+            return modelName[0] ?: throw RuntimeException("Model name is null")
+        }
+
         @JvmStatic
         fun getBackendDeviceName(index: Int): String {
             val name = arrayOfNulls<String>(1)
@@ -529,6 +540,8 @@ class AiliaLLM : Closeable {
 
         @JvmStatic
         private external fun ailiaLLMGetQNNModelName(modelName: Array<String?>): Int
+        @JvmStatic
+        private external fun ailiaLLMGetModelName(modelName: Array<String?>): Int
         @JvmStatic
         private external fun ailiaLLMGetBackendDeviceName(name: Array<String?>, index: Int): Int
 
