@@ -52,6 +52,23 @@ class AiliaLLM : Closeable {
     }
 
     /**
+     * Sets the memory mode.
+     *
+     * Call this method before [openModelFile].
+     * [AILIA_LLM_MEMORY_MODE_LOW] disables CPU weight repacking for the GGUF
+     * target and MTP assistant. Speed and generated tokens may change.
+     */
+    fun setMemoryMode(mode: Int) {
+        require(mode == AILIA_LLM_MEMORY_MODE_DEFAULT || mode == AILIA_LLM_MEMORY_MODE_LOW) {
+            "Invalid memory mode: $mode"
+        }
+        val status = ailiaLLMSetMemoryMode(nativeHandle, mode)
+        if (status != AILIA_LLM_STATUS_SUCCESS) {
+            throw RuntimeException("Failed to set memory mode. Status: $status")
+        }
+    }
+
+    /**
      * Configures QNN graph switching before [openModelFile]; disabled by default.
      * Applies to LLM, MTP, vision and audio graphs.
      * When disabled (default), contexts are retained to prioritize speed. The LLM context is
@@ -426,6 +443,9 @@ class AiliaLLM : Closeable {
     }
 
     companion object {
+        const val AILIA_LLM_MEMORY_MODE_DEFAULT = 0
+        const val AILIA_LLM_MEMORY_MODE_LOW = 1
+
         // Status codes
         const val AILIA_LLM_STATUS_SUCCESS = 0
         const val AILIA_LLM_STATUS_INVALID_ARGUMENT = -1
@@ -551,6 +571,7 @@ class AiliaLLM : Closeable {
 
     // Instance native methods
     private external fun ailiaLLMSetNumThreads(handle: Long, nThreads: Int): Int
+    private external fun ailiaLLMSetMemoryMode(handle: Long, mode: Int): Int
     private external fun ailiaLLMSetQNNGraphSwitching(handle: Long, enabled: Int): Int
     private external fun ailiaLLMSetBackend(handle: Long, index: Int): Int
     private external fun ailiaLLMOpenModelFileA(handle: Long, path: String, nCtx: Int): Int
