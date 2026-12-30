@@ -170,6 +170,24 @@ class AiliaLLM : Closeable {
     }
 
     /**
+     * Sets the repetition penalty for input and generated text starting with the next prompt.
+     *
+     * @param penalty Positive finite factor. Values above 1 discourage repetition. 1.0 disables it.
+     * @param lastN Number of recent tokens to consider (default 64, 0 disables the penalty)
+     * @throws IllegalArgumentException if penalty is nonpositive or nonfinite, or lastN is negative
+     * @throws RuntimeException if the native operation fails
+     */
+    @JvmOverloads
+    fun setRepetitionPenalty(penalty: Float, lastN: Int = 64) {
+        require(penalty.isFinite() && penalty > 0f) { "penalty must be positive and finite" }
+        require(lastN >= 0) { "lastN must be nonnegative" }
+        val status = ailiaLLMSetRepetitionPenalty(nativeHandle, penalty, lastN)
+        if (status != AILIA_LLM_STATUS_SUCCESS) {
+            throw RuntimeException("Failed to set repetition penalty. Status: $status")
+        }
+    }
+
+    /**
      * Enable or disable thinking (reasoning output).
      * Controls whether thinking models (e.g. Gemma4) output their reasoning process.
      * Must be called before setPrompt.
@@ -579,6 +597,7 @@ class AiliaLLM : Closeable {
     private external fun ailiaLLMGetErrorDetail(handle: Long): String
     private external fun ailiaLLMGetContextSize(handle: Long, size: IntArray): Int
     private external fun ailiaLLMSetSamplingParams(handle: Long, topK: Int, topP: Float, temp: Float, seed: Int): Int
+    private external fun ailiaLLMSetRepetitionPenalty(handle: Long, penalty: Float, lastN: Int): Int
     private external fun ailiaLLMSetThinking(handle: Long, enable: Int): Int
     private external fun ailiaLLMSetPromptJson(handle: Long, messagesJson: ByteArray): Int
     private external fun ailiaLLMGetResponseJsonSize(handle: Long, size: IntArray): Int
